@@ -1,0 +1,49 @@
+Phase 1 : 
+You are my IDE pair-programmer. We’ll build a realtime speech translator for meetings with minimal latency. Use Next.js (TypeScript, App Router) + Tailwind. Client: mic capture, silence detection (VAD) with Web Audio API, Web Speech API for low-latency STT, and graceful fallback to server STT. Server: Next API routes for /api/translate (OpenAI gpt-4o-mini) and optional /api/stt (OpenAI Whisper). UX: big mic toggle, language pickers (source/target), partial transcript stream, translated stream, silence meter, punctuation toggle, copy/download transcript. Generate a project plan and the file tree we’ll implement in small PR-sized diffs.
+
+
+Phase 2 : 
+We are now moving to Phase 2: Audio Foundation of the realtime speech translator project.
+I want you to implement the features in small, incremental steps so I can checkpoint progress.
+
+How I want you to work:
+Implement one sub-step at a time, not all at once.
+After finishing each step, stop and say: "✅ Done with [feature]. Shall we move to the next?"
+Always produce minimal diffs (like a PR) so I can test at each checkpoint.
+Keep code strict TypeScript, modular, and consistent with the UI already built.
+Expose simple APIs like startMic(), stopMic(), and emit events (onLevel, onSpeechStart, onSpeechEnd).
+Handle errors gracefully (mic denied, unsupported browser).
+
+Debug prompt : I encountered the following error in the console:
+
+// whole console errors go here
+
+
+Please explain why this error occurred, fix the code accordingly, and test the corrected version to ensure it works before sharing the solution.
+
+
+Phase 3 : 
+Testing whatever built so far to ensure this as a checkpoint
+
+Prompt : "I have successfully tested the client-side STT integration, and it is working fine. Now, I’d like you to thoroughly test everything we’ve built so far. This includes verifying functionality, writing and executing test cases where necessary, checking error handling, and ensuring the overall system behaves as expected. Please share any issues found along with fixes or improvements.
+
+After doing this, tell me what are the next steps to be implemented."
+
+
+
+
+Phase 5 : 
+Reduce interim debounce from 600 ms to 250–400 ms if your network can handle it.
+Only translate on punctuation or short silences (phrase-level), not every partial result, to cut request count and contention.
+Cache translations for repeated segments to avoid refetching as text grows.
+Use smaller provider first when OpenAI quota is exhausted, then upgrade final translation post-stop if credits return.
+If you top up OpenAI credits, you’ll regain higher quality and better latency compared to public fallbacks.
+
+implement all these improvements
+
+
+
+
+
+
+
