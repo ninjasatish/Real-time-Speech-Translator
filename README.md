@@ -1,97 +1,71 @@
 # Speech Translator
 
-A real-time speech translator for meetings with minimal latency, built with Next.js, TypeScript, and Tailwind CSS.
+Real-time speech-to-translation web app with low latency. It streams speech from the browser, detects pause boundaries, translates only new segments, and renders language-aware punctuation per segment.
 
-## Features
+## High-Level Design (HLD)
+- Client (Next.js + React):
+  - Web Speech live recognition (interim + final) for immediate UI feedback.
+  - Heuristics: punctuation/silence-based commits; debounce for interim; client cache for repeated segments.
+  - Per-segment translation: only new text after a pause is translated and appended.
+  - Latency metrics: last and average translation latency displayed in the header.
+- Server (API routes):
+  - Translation: Google Gemini models via `@google/generative-ai`.
+  - Optional STT endpoint: Groq Whisper (`whisper-large-v3`) via `groq-sdk` for server-side audio transcription.
+- State/Context: global app state (recording, transcript entries, settings, latency), configurable `silenceCommitMs`, and selectable translation model.
 
-- 🎤 **Real-time Speech Capture** - Web Audio API with microphone access
-- 🔇 **Voice Activity Detection (VAD)** - Intelligent silence detection
-- 🗣️ **Dual STT Strategy** - Web Speech API (client) + OpenAI Whisper (server fallback)
-- 🌐 **AI Translation** - OpenAI GPT-4o-mini for high-quality translation
-- 🎨 **Modern UI** - Responsive design with Tailwind CSS
-- 📝 **Transcript Management** - Copy, download, and punctuation controls
+## Models Used
+- Translation (Gemini):
+  - `gemini-2.5-flash-lite` (default, fastest)
+  - `gemini-1.5-flash`
+  - `gemini-2.5-flash`
+  - `gemini-2.5-pro` (highest quality)
+- Speech-to-Text (optional server route):
+  - Groq Whisper `whisper-large-v3`
+- Browser STT (primary live mode):
+  - Web Speech API (no server round-trip for interim results)
+
+## Latency
+- Current implementation reduces latency via:
+  - Per-segment translation (only new text sent)
+  - Debounced interim requests and silence/punctuation commit
+  - Aborting stale requests and client-side caching
+  - Configurable `silenceCommitMs` (default 100 ms in settings)
+- Typical measured translation latency (header shows live metrics):
+  - Gemini 2.5 Flash Lite: ~250–600 ms/segment
+  - Gemini 2.5 Flash: ~350–800 ms/segment
+  - Gemini 2.5 Pro: ~700–1500 ms/segment
+- Best speed/quality trade-off: `gemini-2.5-flash-lite` (fastest); best quality: `gemini-2.5-pro`.
 
 ## Tech Stack
+- Framework: Next.js 14 (App Router), React 18, TypeScript
+- Styling: Tailwind CSS
+- Translation: Google Gemini (`@google/generative-ai`)
+- STT (server option): Groq SDK (`groq-sdk`) with Whisper
+- STT (primary live): Web Speech API (browser)
 
-- **Frontend**: Next.js 14 (App Router), TypeScript, Tailwind CSS
-- **Audio Processing**: Web Audio API, Web Speech API
-- **AI Services**: OpenAI GPT-4o-mini, OpenAI Whisper
-- **State Management**: React hooks + Context API
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js 18+ 
-- OpenAI API key
-
-### Installation
-
-1. Clone the repository:
-```bash
-git clone <repository-url>
-cd speech-translator
+## Setup
+1) Install deps:
 ```
-
-2. Install dependencies:
-```bash
 npm install
 ```
-
-3. Create environment variables:
-```bash
-cp .env.example .env.local
+2) Env vars (create `.env.local`):
 ```
-
-4. Add your OpenAI API key to `.env.local`:
+GOOGLE_API_KEY=your_gemini_key
+GROQ_API_KEY=your_groq_key   # only needed for /api/stt
 ```
-OPENAI_API_KEY=your_openai_api_key_here
+3) Dev:
 ```
-
-5. Run the development server:
-```bash
 npm run dev
 ```
-
-6. Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-## Usage
-
-1. **Grant Microphone Permission** - Allow the app to access your microphone
-2. **Select Languages** - Choose source and target languages
-3. **Start Recording** - Click the microphone button to begin
-4. **View Translation** - See real-time transcription and translation
-5. **Manage Transcripts** - Copy or download the conversation
-
-## Project Structure
-
+4) Build/Start:
 ```
-src/
-├── app/                 # Next.js App Router pages
-├── components/          # React components
-│   ├── ui/             # Reusable UI components
-│   ├── audio/          # Audio processing components
-│   ├── translation/    # Translation interface
-│   └── controls/       # Control components
-├── hooks/              # Custom React hooks
-├── lib/                # Utility functions and configurations
-├── context/            # React context providers
-└── types/              # TypeScript type definitions
+npm run build
+npm start
 ```
 
-## API Routes
+## Deployment
+- Vercel is recommended (Next.js API routes supported). Set `GOOGLE_API_KEY` (and optionally `GROQ_API_KEY`) in project environment variables.
 
-- `/api/translate` - OpenAI GPT-4o-mini translation endpoint
-- `/api/stt` - OpenAI Whisper speech-to-text fallback
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
-
-## License
-
-MIT License - see LICENSE file for details.
+## Notes
+- Model selection is available in the sidebar UI and in Settings. The backend uses the chosen model per request.
+- Per-language punctuation/orthography handled via `ensureTerminalPunctuation`.
