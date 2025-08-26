@@ -25,7 +25,7 @@ export const SUPPORTED_LANGUAGES: Language[] = [
 
 export const DEFAULT_LANGUAGES = {
   source: 'en',
-  target: 'es',
+  target: 'hi',
 }
 
 export const AUDIO_CONFIG = {

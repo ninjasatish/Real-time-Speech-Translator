@@ -17,8 +17,10 @@ export default function SettingsPanel() {
   }
 
   const modelOptions = [
-    { value: 'gpt-4o-mini', label: 'GPT-4o Mini (Fast)' },
-    { value: 'gpt-3.5-turbo', label: 'GPT-3.5 Turbo (Economical)' },
+    { value: 'gemini-1.5-flash', label: 'Gemini 1.5 Flash (Fast)' },
+    { value: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash Lite (Fastest)' },
+    { value: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (Balanced)' },
+    { value: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro (Best Quality)' },
   ]
 
   return (
@@ -40,7 +42,7 @@ export default function SettingsPanel() {
           <input
             type="number"
             className="w-full border rounded px-3 py-2 text-sm"
-            value={settings.silenceCommitMs ?? 600}
+            value={settings.silenceCommitMs ?? 100}
             min={200}
             max={3000}
             step={50}
@@ -79,6 +81,7 @@ export default function SettingsPanel() {
           <p>• Confidence scores: Show accuracy of speech recognition</p>
           <p>• Text formatting: Preserve line breaks and spacing</p>
           <p>• Punctuation: Add punctuation marks to transcript</p>
+          <p>• Powered by Google Gemini for high-quality translations</p>
         </div>
       </div>
     </div>

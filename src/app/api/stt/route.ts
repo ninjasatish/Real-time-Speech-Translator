@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import OpenAI from 'openai'
+import Groq from 'groq-sdk'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -17,9 +17,9 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    if (!process.env.OPENAI_API_KEY) {
+    if (!process.env.GROQ_API_KEY) {
       return NextResponse.json(
-        { error: 'OpenAI API key not configured' },
+        { error: 'Groq API key not configured' },
         { status: 500 }
       )
     }
@@ -28,18 +28,19 @@ export async function POST(request: NextRequest) {
     const bytes = await audioFile.arrayBuffer()
     const buffer = Buffer.from(bytes)
 
-    const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
-    const transcription = await openai.audio.transcriptions.create({
+    const groqClient = new Groq({
+      apiKey: process.env.GROQ_API_KEY,
+    })
+
+    const transcription = await groqClient.audio.transcriptions.create({
       file: new File([buffer], audioFile.name, { type: audioFile.type }),
-      model: 'whisper-1',
+      model: 'whisper-large-v3',
       language: language || undefined,
-      response_format: 'verbose_json',
     })
 
     return NextResponse.json({
-      transcript: (transcription as any).text,
-      confidence: (transcription as any).words?.[0]?.confidence ?? 0.8,
-      language: (transcription as any).language,
+      transcript: transcription.text,
+      confidence: 0.9, // Groq doesn't provide word-level confidence
       timestamp: Date.now(),
     })
 

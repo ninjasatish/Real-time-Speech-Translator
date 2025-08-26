@@ -3,6 +3,7 @@
 import { TranslationProvider } from '@/context/TranslationContext'
 import TranslationPanel from '@/components/translation/TranslationPanel'
 import Header from '@/components/layout/Header'
+import ModelSelector from '@/components/controls/ModelSelector'
 
 export default function Home() {
   return (
@@ -10,7 +11,7 @@ export default function Home() {
       <div className="min-h-screen flex flex-col">
         <Header />
         <main className="flex-1 container mx-auto px-4 py-8">
-          <div className="max-w-6xl mx-auto">
+          <div className="max-w-7xl mx-auto">
             <div className="text-center mb-8">
               <h1 className="text-4xl font-bold text-gray-900 mb-4">
                 Speech Translator
@@ -20,7 +21,20 @@ export default function Home() {
                 Speak naturally and get instant translations powered by AI.
               </p>
             </div>
-            <TranslationPanel />
+            
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+              {/* Main content */}
+              <div className="lg:col-span-3">
+                <TranslationPanel />
+              </div>
+              
+              {/* Sidebar */}
+              <div className="lg:col-span-1">
+                <div className="space-y-4">
+                  <ModelSelector />
+                </div>
+              </div>
+            </div>
           </div>
         </main>
       </div>

@@ -59,6 +59,6 @@ export interface TranslationSettings {
   showConfidence: boolean
   preserveFormatting: boolean
   includePunctuation: boolean
-  translationModel: 'gpt-4o-mini' | 'gpt-3.5-turbo'
   silenceCommitMs?: number
+  translationModel: 'gemini-1.5-flash' | 'gemini-2.5-flash-lite' | 'gemini-2.5-flash' | 'gemini-2.5-pro'
 }

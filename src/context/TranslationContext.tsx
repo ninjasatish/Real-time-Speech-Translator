@@ -57,8 +57,8 @@ const initialState: AppState = {
     showConfidence: true,
     preserveFormatting: true,
     includePunctuation: true,
-    translationModel: 'gpt-4o-mini',
-    silenceCommitMs: 600,
+    silenceCommitMs: 100,
+    translationModel: 'gemini-2.5-flash-lite',
   },
   latency: { lastMs: 0, averageMs: 0, samples: 0 },
 }
